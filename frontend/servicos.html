@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Serviços</title>
+</head>
+<body>
+    <script src="auth.js"></script>
+    <h1>Cadastro de Serviços</h1>
+    <a href="index.html">⬅ Voltar à página inicial</a>
+
+    <form id="formServico">
+        <input type="text" name="nome" placeholder="Nome do Serviço" required>
+        <input type="number" name="duracao" placeholder="Duração (min)" required>
+        <input type="number" step="0.01" name="valor" placeholder="Valor" required>
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <h2>Serviços Cadastrados</h2>
+    <ul id="listaServicos"></ul>
+
+    <script>
+        const form = document.getElementById('formServico');
+        const lista = document.getElementById('listaServicos');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dados = Object.fromEntries(new FormData(form));
+
+            try {
+                const res = await fetch('http://localhost:3000/servicos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                if (!res.ok) throw new Error(`Erro ao cadastrar serviço: ${res.status}`);
+                form.reset();
+                carregarServicos();
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        async function carregarServicos() {
+            try {
+                const res = await fetch('http://localhost:3000/servicos');
+                if (!res.ok) throw new Error(`Erro ao buscar serviços: ${res.status}`);
+
+                const servicos = await res.json();
+                lista.innerHTML = servicos.map(s => `<li>${s.nome} - R$ ${s.valor}</li>`).join('');
+            } catch (err) {
+                console.error('Falha ao carregar serviços:', err);
+                alert('Erro ao carregar serviços');
+            }
+        }
+
+        carregarServicos();
+    </script>
+
+    <button id="btnLogout">Sair</button>
+
+    <script>
+        document.getElementById('btnLogout').addEventListener('click', () => {
+        localStorage.removeItem('logado');
+        window.location.href = 'login.html';
+    });
+    </script>
+</body>
+</html>

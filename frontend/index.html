@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Sistema de Agendamento</title>
+</head>
+<body>
+    <script src="auth.js"></script> 
+    <h1>Sistema de Agendamento</h1>
+    <p>Bem-vindo ao sistema!</p>
+
+    <nav>
+        <ul>
+            <li><a href="clientes.html">Clientes</a></li>
+            <li><a href="servicos.html">Serviços</a></li>
+            <li><a href="agendamentos.html">Agendamentos</a></li>
+        </ul>
+    </nav>
+
+    <button id="btnLogout">Sair</button>
+
+    <script>
+        document.getElementById('btnLogout').addEventListener('click', () => {
+        localStorage.removeItem('logado');
+        window.location.href = 'login.html';
+    });
+    </script>
+</body>
+</html>

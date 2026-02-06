@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Agendamentos</title>
+</head>
+<body>
+    <script src="auth.js"></script>
+
+    <h1>Novo Agendamento</h1>
+
+    <a href="index.html">⬅ Voltar à página inicial</a>
+
+    <form id="formAgendamento">
+        <input type="date" name="data" required>
+        <input type="time" name="horario" required>
+
+        <select name="cliente_id" id="clientes" required></select>
+        <select name="servico_id" id="servicos" required></select>
+
+        <button type="submit">Agendar</button>
+    </form>
+
+    <h2>Agendamentos</h2>
+    <ul id="listaAgendamentos"></ul>
+
+    <script>
+        const clientesSelect = document.getElementById('clientes');
+        const servicosSelect = document.getElementById('servicos');
+        const lista = document.getElementById('listaAgendamentos');
+        const form = document.getElementById('formAgendamento');
+
+        // Carregar clientes e serviços
+        async function carregarDados() {
+            try {
+                const clientes = await fetch('http://localhost:3000/clientes').then(r => r.json());
+                const servicos = await fetch('http://localhost:3000/servicos').then(r => r.json());
+
+                clientesSelect.innerHTML = clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+                servicosSelect.innerHTML = servicos.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
+            } catch (err) {
+                console.error('Erro ao carregar clientes/serviços:', err);
+            }
+        }
+
+        // Submeter agendamento
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const dados = Object.fromEntries(new FormData(form));
+            dados.cliente_id = Number(dados.cliente_id);
+            dados.servico_id = Number(dados.servico_id);
+            dados.status = 'Agendado'; // envia status padrão
+
+            try {
+                const res = await fetch('http://localhost:3000/agendamentos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                if (!res.ok) {
+                    const erro = await res.json();
+                    throw new Error(erro.error || 'Erro ao cadastrar agendamento');
+                }
+
+                form.reset();
+                carregarAgendamentos();
+            } catch (err) {
+                console.error(err);
+                alert(`Falha ao cadastrar agendamento: ${err.message}`);
+            }
+        });
+
+        // Carregar agendamentos
+        async function carregarAgendamentos() {
+            try {
+                const res = await fetch('http://localhost:3000/agendamentos');
+                if (!res.ok) throw new Error(`Erro ${res.status}`);
+                const agendamentos = await res.json();
+
+                lista.innerHTML = agendamentos.map(a => 
+                    `<li>${a.data} - ${a.horario} - ${a.cliente} (${a.servico})</li>`
+                ).join('');
+            } catch (err) {
+                console.error('Erro ao carregar agendamentos:', err);
+                lista.innerHTML = '<li>Falha ao carregar agendamentos</li>';
+            }
+        }
+
+        // Inicializar
+        carregarDados();
+        carregarAgendamentos();
+    </script>
+
+    <button id="btnLogout">Sair</button>
+
+    <script>
+        document.getElementById('btnLogout').addEventListener('click', () => {
+        localStorage.removeItem('logado');
+        window.location.href = 'login.html';
+    });
+    </script>
+
+</body>
+</html>

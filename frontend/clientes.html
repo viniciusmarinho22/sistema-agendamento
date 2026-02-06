@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Clientes</title>
+</head>
+<body>
+    <script src="auth.js"></script>
+    <h1>Cadastro de Clientes</h1>
+    <a href="index.html">⬅ Voltar à página inicial</a>
+
+    <form id="formCliente">
+        <input type="text" name="nome" placeholder="Nome" required>
+        <input type="text" name="telefone" placeholder="Telefone" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <h2>Clientes Cadastrados</h2>
+    <ul id="listaClientes"></ul>
+
+    <script>
+        const form = document.getElementById('formCliente');
+        const lista = document.getElementById('listaClientes');
+
+        // cadastrar cliente
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const dados = Object.fromEntries(new FormData(form));
+
+            try {
+                const res = await fetch('http://localhost:3000/clientes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                if (!res.ok) {
+                    alert('Erro ao cadastrar cliente');
+                    return;
+                }
+
+                form.reset();
+                carregarClientes();
+
+            } catch (error) {
+                alert('Erro de conexão com o servidor');
+                console.error(error);
+            }
+        });
+
+        // listar clientes
+        async function carregarClientes() {
+            try {
+                const res = await fetch('http://localhost:3000/clientes');
+
+                if (!res.ok) {
+                    alert('Erro ao carregar clientes');
+                    return;
+                }
+
+                const clientes = await res.json();
+
+                lista.innerHTML = '';
+                clientes.forEach(c => {
+                    lista.innerHTML += `<li>${c.nome} - ${c.telefone} - ${c.email}</li>`;
+                });
+
+            } catch (error) {
+                alert('Erro de conexão com o servidor');
+                console.error(error);
+            }
+        }
+
+        carregarClientes();
+    </script>
+
+    <button id="btnLogout">Sair</button>
+
+    <script>
+        document.getElementById('btnLogout').addEventListener('click', () => {
+        localStorage.removeItem('logado');
+        window.location.href = 'login.html';
+    });
+    </script>
+</body>
+</html>
